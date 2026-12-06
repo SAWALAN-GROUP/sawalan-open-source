@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b52">
+  <meta name="description" content="SAWALAN Budget, un outil simple pour suivre les recettes et dépenses d'une petite organisation.">
+  <title>SAWALAN Budget</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="SAWALAN Digital, accueil">
+      <span class="brand-mark">S</span>
+      <span>SAWALAN <small>DIGITAL</small></span>
+    </a>
+    <span class="offline-label"><span aria-hidden="true">●</span> Fonctionne hors ligne</span>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">OUTIL OPEN SOURCE · SAWALAN DIGITAL</p>
+      <h1>SAWALAN Budget</h1>
+      <p>Suivez simplement les recettes et les dépenses de votre activité.</p>
+    </section>
+
+    <section class="summary" aria-label="Résumé financier">
+      <article class="summary-card balance-card"><span>Solde actuel</span><strong id="balance">0 GNF</strong></article>
+      <article class="summary-card"><span>Total des recettes</span><strong id="income-total">0 GNF</strong></article>
+      <article class="summary-card"><span>Total des dépenses</span><strong id="expense-total">0 GNF</strong></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">NOUVELLE OPÉRATION</p><h2>Ajouter une opération</h2></div>
+      </div>
+      <form id="transaction-form">
+        <label>Description<input id="description" name="description" maxlength="80" placeholder="Ex. Vente de produits" required></label>
+        <label>Montant (GNF)<input id="amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 150000" required></label>
+        <label>Type<select id="type" name="type"><option value="income">Recette</option><option value="expense">Dépense</option></select></label>
+        <label>Date<input id="date" name="date" type="date" required></label>
+        <button class="primary-button" type="submit">Ajouter l'opération</button>
+      </form>
+      <p id="form-message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <div class="list-heading">
+        <div><p class="eyebrow">VOTRE ACTIVITÉ</p><h2>Historique</h2></div>
+        <div class="list-actions">
+          <label class="filter-label" for="filter">Afficher<select id="filter"><option value="all">Tout</option><option value="income">Recettes</option><option value="expense">Dépenses</option></select></label>
+          <button id="export-button" class="secondary-button" type="button">Exporter CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Type</th><th scope="col" class="amount-cell">Montant</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+          <tbody id="transaction-list"><tr><td colspan="5" class="empty-state">Aucune opération pour le moment.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="footer-actions"><span id="transaction-count">0 opération</span><button id="clear-button" class="text-button" type="button">Effacer toutes les données</button></div>
+    </section>
+
+    <p class="privacy-note">Vos données restent dans ce navigateur. Aucune information financière n'est envoyée à un serveur.</p>
+  </main>
+  <footer>© <span id="year"></span> SAWALAN Digital · Projet open source</footer>
+</body>
+</html>
