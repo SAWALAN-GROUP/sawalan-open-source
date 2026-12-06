@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate application files
+    name: Browser tests and project checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -34,3 +34,12 @@ jobs:
           test -s LICENSE
           test -s CONTRIBUTING.md
           test -s docs/TESTING.md
+
+      - name: Install test dependencies
+        run: npm install
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: npm test
