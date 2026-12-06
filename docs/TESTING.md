@@ -25,4 +25,4 @@ npx playwright install chromium
 npm test
 ```
 
-Pour restaurer une sauvegarde, cliquer sur **Importer CSV**, sélectionner un fichier exporté par SAWALAN Budget et confirmer l'importation. Les opérations existantes sont conservées. Un fichier dont les colonnes, dates, types ou montants sont invalides est refusé sans modifier l'historique.\\n\\nGitHub Actions exécute automatiquement ces vérifications à chaque push sur `main` et à chaque pull request vers `main`. Consultez l'onglet **Actions** du dépôt pour connaître le résultat du dernier passage.
+Pour restaurer une sauvegarde, cliquer sur **Importer CSV**, sélectionner un fichier exporté par SAWALAN Budget et confirmer l'importation. Les opérations existantes sont conservées. Un fichier dont les colonnes, dates, types ou montants sont invalides est refusé sans modifier l'historique.\n\nGitHub Actions exécute automatiquement ces vérifications à chaque push sur `main` et à chaque pull request vers `main`. Consultez l'onglet **Actions** du dépôt pour connaître le résultat du dernier passage.
