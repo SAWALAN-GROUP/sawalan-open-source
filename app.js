@@ -1,0 +1,169 @@
+"use strict";
+
+const STORAGE_KEY = "sawalan-budget-transactions-v1";
+const form = document.querySelector("#transaction-form");
+const descriptionInput = document.querySelector("#description");
+const amountInput = document.querySelector("#amount");
+const typeInput = document.querySelector("#type");
+const dateInput = document.querySelector("#date");
+const filterInput = document.querySelector("#filter");
+const list = document.querySelector("#transaction-list");
+const message = document.querySelector("#form-message");
+
+let transactions = loadTransactions();
+
+function todayLocal() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+}
+
+dateInput.value = todayLocal();
+document.querySelector("#year").textContent = new Date().getFullYear();
+
+function loadTransactions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((item) =>
+      item && typeof item.id === "string" &&
+      typeof item.description === "string" &&
+      Number.isSafeInteger(item.amount) && item.amount > 0 &&
+      ["income", "expense"].includes(item.type) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveTransactions() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    return true;
+  } catch {
+    message.textContent = "Impossible d'enregistrer les données dans ce navigateur.";
+    return false;
+  }
+}
+
+function formatMoney(amount) {
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(amount) + " GNF";
+}
+
+function formatDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("fr-FR").format(new Date(year, month - 1, day));
+}
+
+function updateSummary() {
+  const income = transactions.filter((item) => item.type === "income").reduce((sum, item) => sum + item.amount, 0);
+  const expense = transactions.filter((item) => item.type === "expense").reduce((sum, item) => sum + item.amount, 0);
+  document.querySelector("#balance").textContent = formatMoney(income - expense);
+  document.querySelector("#income-total").textContent = formatMoney(income);
+  document.querySelector("#expense-total").textContent = formatMoney(expense);
+  document.querySelector("#transaction-count").textContent = transactions.length + (transactions.length > 1 ? " opérations" : " opération");
+}
+
+function renderTransactions() {
+  const filter = filterInput.value;
+  const visible = transactions
+    .filter((item) => filter === "all" || item.type === filter)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  list.replaceChildren();
+  if (visible.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "empty-state";
+    cell.textContent = transactions.length ? "Aucune opération dans cette catégorie." : "Aucune opération pour le moment.";
+    row.append(cell);
+    list.append(row);
+  } else {
+    for (const item of visible) {
+      const row = document.createElement("tr");
+      const dateCell = document.createElement("td");
+      dateCell.textContent = formatDate(item.date);
+      const descriptionCell = document.createElement("td");
+      descriptionCell.textContent = item.description;
+      const typeCell = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "type-pill " + (item.type === "income" ? "type-income" : "type-expense");
+      pill.textContent = item.type === "income" ? "Recette" : "Dépense";
+      typeCell.append(pill);
+      const amountCell = document.createElement("td");
+      amountCell.className = "amount-cell";
+      amountCell.textContent = (item.type === "expense" ? "− " : "+ ") + formatMoney(item.amount);
+      const actionCell = document.createElement("td");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "delete-button";
+      remove.textContent = "Supprimer";
+      remove.setAttribute("aria-label", "Supprimer " + item.description);
+      remove.addEventListener("click", () => removeTransaction(item.id));
+      actionCell.append(remove);
+      row.append(dateCell, descriptionCell, typeCell, amountCell, actionCell);
+      list.append(row);
+    }
+  }
+  updateSummary();
+}
+
+function removeTransaction(id) {
+  transactions = transactions.filter((item) => item.id !== id);
+  if (saveTransactions()) renderTransactions();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const description = descriptionInput.value.trim();
+  const amount = Number(amountInput.value);
+  const date = dateInput.value;
+  if (!description || !Number.isSafeInteger(amount) || amount <= 0 || !date) {
+    message.textContent = "Vérifiez la description, le montant entier et la date.";
+    return;
+  }
+  transactions.push({
+    id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+    description,
+    amount,
+    type: typeInput.value,
+    date
+  });
+  if (saveTransactions()) {
+    form.reset();
+    dateInput.value = todayLocal();
+    typeInput.value = "income";
+    message.textContent = "Opération enregistrée.";
+    renderTransactions();
+    descriptionInput.focus();
+  }
+});
+
+filterInput.addEventListener("change", renderTransactions);
+
+document.querySelector("#export-button").addEventListener("click", () => {
+  const rows = [["Date", "Description", "Type", "Montant (GNF)"], ...transactions.map((item) => [item.date, item.description, item.type === "income" ? "Recette" : "Dépense", item.amount])];
+  const csv = rows.map((row) => row.map((value) => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "sawalan-budget-export.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+document.querySelector("#clear-button").addEventListener("click", () => {
+  if (!transactions.length) return;
+  if (window.confirm("Effacer définitivement toutes les opérations enregistrées dans ce navigateur ?")) {
+    transactions = [];
+    if (saveTransactions()) {
+      message.textContent = "Toutes les opérations ont été effacées.";
+      renderTransactions();
+    }
+  }
+});
+
+renderTransactions();
