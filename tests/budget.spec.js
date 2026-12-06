@@ -71,3 +71,38 @@ test("removes a transaction and updates the balance", async ({ page }) => {
   await expect(page.locator("#balance")).toContainText("0");
   await expect(page.getByText("Aucune opération pour le moment.")).toBeVisible();
 });
+
+
+test("imports valid CSV rows and preserves existing transactions", async ({ page }) => {
+  await page.getByLabel("Description").fill("Opération déjà présente");
+  await page.getByLabel("Montant (GNF)").fill("1000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#import-file").setInputFiles({
+    name: "sauvegarde.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("\\uFEFFDate;Description;Type;Montant (GNF)\\r\\n2026-12-01;Vente de cahiers;Recette;5000\\r\\n2026-12-02;Transport;Dépense;1200")
+  });
+
+  await expect(page.getByText("Vente de cahiers")).toBeVisible();
+  await expect(page.getByText("Transport")).toBeVisible();
+  await expect(page.getByText("Opération déjà présente")).toBeVisible();
+  await expect(page.locator("#balance")).toContainText("4");
+});
+
+test("rejects invalid CSV without changing saved transactions", async ({ page }) => {
+  await page.getByLabel("Description").fill("À conserver");
+  await page.getByLabel("Montant (GNF)").fill("9000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  await page.locator("#import-file").setInputFiles({
+    name: "incorrect.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Date;Description;Type;Montant (GNF)\\n2026-99-99;Erreur;Recette;abc")
+  });
+
+  await expect(page.locator("#form-message")).toContainText("invalide");
+  await expect(page.getByText("À conserver")).toBeVisible();
+  await expect(page.locator("#balance")).toContainText("9");
+});
