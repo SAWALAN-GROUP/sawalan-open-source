@@ -15,7 +15,7 @@ Les données sont stockées localement dans le navigateur. Effacer les données 
 
 ## Tests automatisés
 
-Les tests de navigateur couvrent les parcours essentiels : calcul des recettes et dépenses, filtres, conservation des données après actualisation, affichage sûr des descriptions, export CSV et suppression d'une opération.
+Les tests de navigateur couvrent les parcours essentiels : calcul des recettes et dépenses, filtres, conservation des données après actualisation, affichage sûr des descriptions, export CSV, import CSV valide, rejet d'un fichier invalide et suppression d'une opération.
 
 Pour les exécuter localement :
 
@@ -25,4 +25,4 @@ npx playwright install chromium
 npm test
 ```
 
-GitHub Actions exécute automatiquement ces vérifications à chaque push sur `main` et à chaque pull request vers `main`. Consultez l'onglet **Actions** du dépôt pour connaître le résultat du dernier passage.
+Pour restaurer une sauvegarde, cliquer sur **Importer CSV**, sélectionner un fichier exporté par SAWALAN Budget et confirmer l'importation. Les opérations existantes sont conservées. Un fichier dont les colonnes, dates, types ou montants sont invalides est refusé sans modifier l'historique.\\n\\nGitHub Actions exécute automatiquement ces vérifications à chaque push sur `main` et à chaque pull request vers `main`. Consultez l'onglet **Actions** du dépôt pour connaître le résultat du dernier passage.
