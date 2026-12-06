@@ -1,0 +1,8 @@
+{
+  "name": "sawalan-budget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based end-to-end tests for SAWALAN Budget",
+  "scripts": {"test": "playwright test"},
+  "devDependencies": {"@playwright/test": "^1.56.0"}
+}
