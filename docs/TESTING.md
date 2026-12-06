@@ -12,3 +12,17 @@ Ouvrir `index.html` dans un navigateur récent, sans installation ni serveur.
 8. Saisir une description contenant des caractères HTML : elle doit s'afficher comme du texte et ne pas être interprétée comme du code.
 
 Les données sont stockées localement dans le navigateur. Effacer les données du site dans les paramètres du navigateur les supprimera également.
+
+## Tests automatisés
+
+Les tests de navigateur couvrent les parcours essentiels : calcul des recettes et dépenses, filtres, conservation des données après actualisation, affichage sûr des descriptions, export CSV et suppression d'une opération.
+
+Pour les exécuter localement :
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+GitHub Actions exécute automatiquement ces vérifications à chaque push sur `main` et à chaque pull request vers `main`. Consultez l'onglet **Actions** du dépôt pour connaître le résultat du dernier passage.
