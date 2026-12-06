@@ -1,0 +1,73 @@
+const { test, expect } = require("@playwright/test");
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+});
+
+test("records income and expenses and calculates the balance", async ({ page }) => {
+  await page.getByLabel("Description").fill("Vente de fournitures");
+  await page.getByLabel("Montant (GNF)").fill("100000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+  await expect(page.locator("#income-total")).toContainText("100");
+  await expect(page.locator("#balance")).toContainText("100");
+
+  await page.getByLabel("Description").fill("Transport");
+  await page.getByLabel("Montant (GNF)").fill("25000");
+  await page.getByLabel("Type").selectOption("expense");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+  await expect(page.locator("#expense-total")).toContainText("25");
+  await expect(page.locator("#balance")).toContainText("75");
+});
+
+test("filters transactions and preserves them after reload", async ({ page }) => {
+  await page.getByLabel("Description").fill("Recette test");
+  await page.getByLabel("Montant (GNF)").fill("5000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  await page.getByLabel("Description").fill("Dépense test");
+  await page.getByLabel("Montant (GNF)").fill("2000");
+  await page.getByLabel("Type").selectOption("expense");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  await page.getByLabel("Afficher").selectOption("expense");
+  await expect(page.getByText("Dépense test")).toBeVisible();
+  await expect(page.getByText("Recette test")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByText("Recette test")).toBeVisible();
+  await expect(page.getByText("Dépense test")).toBeVisible();
+});
+
+test("renders user-provided descriptions as text, not HTML", async ({ page }) => {
+  const description = '<img src=x onerror="window.__xss=1">';
+  await page.getByLabel("Description").fill(description);
+  await page.getByLabel("Montant (GNF)").fill("1000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  await expect(page.locator("#transaction-list")).toContainText(description);
+  await expect(page.locator("#transaction-list img")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+});
+
+test("exports a CSV file", async ({ page }) => {
+  await page.getByLabel("Description").fill("Achat de cahiers");
+  await page.getByLabel("Montant (GNF)").fill("3000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Exporter CSV" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("sawalan-budget-export.csv");
+});
+
+test("removes a transaction and updates the balance", async ({ page }) => {
+  await page.getByLabel("Description").fill("Test suppression");
+  await page.getByLabel("Montant (GNF)").fill("7000");
+  await page.getByRole("button", { name: "Ajouter l'opération" }).click();
+
+  await page.getByRole("button", { name: "Supprimer Test suppression" }).click();
+  await expect(page.locator("#balance")).toContainText("0");
+  await expect(page.getByText("Aucune opération pour le moment.")).toBeVisible();
+});
