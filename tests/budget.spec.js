@@ -73,16 +73,21 @@ test("removes a transaction and updates the balance", async ({ page }) => {
 });
 
 
+
 test("imports valid CSV rows and preserves existing transactions", async ({ page }) => {
   await page.getByLabel("Description").fill("Opération déjà présente");
   await page.getByLabel("Montant (GNF)").fill("1000");
   await page.getByRole("button", { name: "Ajouter l'opération" }).click();
 
   page.once("dialog", dialog => dialog.accept());
+  const csv = String.fromCharCode(0xFEFF) +
+    "Date;Description;Type;Montant (GNF)" + String.fromCharCode(13, 10) +
+    "2026-12-01;Vente de cahiers;Recette;5000" + String.fromCharCode(13, 10) +
+    "2026-12-02;Transport;Dépense;1200";
   await page.locator("#import-file").setInputFiles({
     name: "sauvegarde.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from("\\uFEFFDate;Description;Type;Montant (GNF)\\r\\n2026-12-01;Vente de cahiers;Recette;5000\\r\\n2026-12-02;Transport;Dépense;1200")
+    buffer: Buffer.from(csv, "utf8")
   });
 
   await expect(page.getByText("Vente de cahiers")).toBeVisible();
@@ -96,10 +101,12 @@ test("rejects invalid CSV without changing saved transactions", async ({ page })
   await page.getByLabel("Montant (GNF)").fill("9000");
   await page.getByRole("button", { name: "Ajouter l'opération" }).click();
 
+  const csv = "Date;Description;Type;Montant (GNF)" + String.fromCharCode(10) +
+    "2026-99-99;Erreur;Recette;abc";
   await page.locator("#import-file").setInputFiles({
     name: "incorrect.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from("Date;Description;Type;Montant (GNF)\\n2026-99-99;Erreur;Recette;abc")
+    buffer: Buffer.from(csv, "utf8")
   });
 
   await expect(page.locator("#form-message")).toContainText("invalide");
