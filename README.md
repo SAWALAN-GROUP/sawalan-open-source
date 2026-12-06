@@ -1,37 +1,49 @@
-# SAWALAN Open Source
+# SAWALAN Budget
 
-**SAWALAN Digital** is the technology initiative of SAWALAN Group. This repository is the public home for practical, community-oriented digital tools and open-source projects.
+**SAWALAN Budget** is the first practical open-source project from **SAWALAN Digital**, the technology initiative of SAWALAN Group.
 
-## Mission
+A lightweight, French-language budget tracker designed for small organisations, associations and independent activities.
 
-Build useful, accessible and maintainable digital solutions that address real needs in our communities.
+## Features
 
-## Initial focus areas
+- Record income and expenses in Guinean francs (GNF).
+- View income, expenses and current balance.
+- Filter the transaction history.
+- Delete individual entries or clear all local data.
+- Export the history as a CSV spreadsheet.
+- Continue working offline after the files have been opened.
+- Store data locally in the browser; no financial information is sent to a server.
 
-- Artificial intelligence and responsible AI applications
-- Digital productivity and workflow automation
-- Accessible tools for education and small organisations
-- Open documentation and community learning
+## Run the application
 
-## Project status
+No installation, account or backend is required.
 
-This repository is the starting point for the SAWALAN Digital open-source programme. Projects will be added with their own documentation, tests and contribution instructions as they become ready. Prototypes will be clearly labelled and will not be presented as production-ready.
+1. Download or clone this repository.
+2. Open `index.html` in a modern web browser.
+3. Add your first income or expense.
 
-## Contributing
+Your entries stay in the browser and device where they were created. They are not automatically synchronised between devices. Clearing browser site data can erase them, so export regular backups.
 
-1. Open an issue describing the problem or proposed improvement.
-2. Discuss substantial changes before implementation.
-3. Submit a pull request with a clear explanation and relevant tests or examples.
-4. Keep contributions respectful, documented and focused.
+## Project structure
 
-## Responsible development
+- `index.html` — accessible application structure.
+- `styles.css` — responsive interface.
+- `app.js` — transaction management, local storage and CSV export.
+- `docs/TESTING.md` — manual verification checklist.
+- `CONTRIBUTING.md` — contribution guidelines.
 
-We aim to protect user privacy, document limitations, avoid misleading claims and use AI systems transparently and responsibly.
+## Quality and privacy
+
+The project is intentionally dependency-free. Do not enter sensitive financial information into a shared or public device. The application has not yet undergone an independent security audit and should not be treated as accounting or tax software.
+
+## Contribute
+
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and run the checks in [docs/TESTING.md](docs/TESTING.md) before proposing a change.
 
 ## Licence
 
-A licence will be added once the initial project scope and reuse conditions are confirmed. Until then, do not assume that the code is licensed for reuse.
+MIT. See [LICENSE](LICENSE).
 
-## Contact
+---
 
-For questions and collaboration, use the Issues section of this repository.
+Built by **SAWALAN Digital**.
