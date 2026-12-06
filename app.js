@@ -143,6 +143,107 @@ form.addEventListener("submit", (event) => {
 
 filterInput.addEventListener("change", renderTransactions);
 
+function parseCsvRecords(text) {
+  const records = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  const input = text.replace(/^\\uFEFF/, "");
+
+  for (let i = 0; i < input.length; i += 1) {
+    const char = input[i];
+    if (quoted) {
+      if (char === '"' && input[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        field += char;
+      }
+    } else if (char === '"' && field.length === 0) {
+      quoted = true;
+    } else if (char === ";") {
+      row.push(field);
+      field = "";
+    } else if (char === "\\n" || char === "\\r") {
+      if (char === "\\r" && input[i + 1] === "\\n") i += 1;
+      row.push(field);
+      if (row.some((value) => value.length > 0)) records.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += char;
+    }
+  }
+
+  if (quoted) throw new Error("Le fichier CSV contient un champ entre guillemets non terminé.");
+  row.push(field);
+  if (row.some((value) => value.length > 0)) records.push(row);
+  return records;
+}
+
+function isValidDate(value) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+document.querySelector("#import-button").addEventListener("click", () => {
+  document.querySelector("#import-file").click();
+});
+
+document.querySelector("#import-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const records = parseCsvRecords(await file.text());
+    const expectedHeader = ["Date", "Description", "Type", "Montant (GNF)"];
+    if (!records.length || records[0].length !== expectedHeader.length ||
+        !expectedHeader.every((value, index) => records[0][index].trim() === value)) {
+      throw new Error("Colonnes invalides. Utilisez un fichier exporté depuis SAWALAN Budget.");
+    }
+
+    const imported = records.slice(1).map((row, index) => {
+      if (row.length !== 4) throw new Error("Ligne " + (index + 2) + " : nombre de colonnes incorrect.");
+      const [date, descriptionRaw, typeRaw, amountRaw] = row;
+      const description = descriptionRaw.trim();
+      const type = typeRaw.trim() === "Recette" ? "income" : typeRaw.trim() === "Dépense" ? "expense" : null;
+      const amount = Number(amountRaw.trim());
+      if (!isValidDate(date.trim()) || !description || description.length > 80 ||
+          !type || !/^\\d+$/.test(amountRaw.trim()) || !Number.isSafeInteger(amount) || amount <= 0) {
+        throw new Error("Ligne " + (index + 2) + " : date, description, type ou montant invalide.");
+      }
+      return {
+        id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+        date: date.trim(),
+        description,
+        type,
+        amount
+      };
+    });
+
+    if (!imported.length) throw new Error("Le fichier ne contient aucune opération à importer.");
+    if (!window.confirm("Importer " + imported.length + " opération(s) ? Les opérations existantes seront conservées.")) return;
+
+    const previous = transactions;
+    transactions = [...transactions, ...imported];
+    if (saveTransactions()) {
+      message.textContent = imported.length + " opération(s) importée(s) avec succès.";
+      renderTransactions();
+    } else {
+      transactions = previous;
+      renderTransactions();
+    }
+  } catch (error) {
+    message.textContent = error.message || "Impossible de lire ce fichier CSV.";
+  } finally {
+    event.target.value = "";
+  }
+});
+
 document.querySelector("#export-button").addEventListener("click", () => {
   const rows = [["Date", "Description", "Type", "Montant (GNF)"], ...transactions.map((item) => [item.date, item.description, item.type === "income" ? "Recette" : "Dépense", item.amount])];
   const csv = rows.map((row) => row.map((value) => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\r\n");
