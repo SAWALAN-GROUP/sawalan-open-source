@@ -148,7 +148,7 @@ function parseCsvRecords(text) {
   let row = [];
   let field = "";
   let quoted = false;
-  const input = text.replace(/^\\uFEFF/, "");
+  const input = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
 
   for (let i = 0; i < input.length; i += 1) {
     const char = input[i];
@@ -166,8 +166,8 @@ function parseCsvRecords(text) {
     } else if (char === ";") {
       row.push(field);
       field = "";
-    } else if (char === "\\n" || char === "\\r") {
-      if (char === "\\r" && input[i + 1] === "\\n") i += 1;
+    } else if (char.charCodeAt(0) === 10 || char.charCodeAt(0) === 13) {
+      if (char.charCodeAt(0) === 13 && input.charCodeAt(i + 1) === 10) i += 1;
       row.push(field);
       if (row.some((value) => value.length > 0)) records.push(row);
       row = [];
@@ -184,7 +184,7 @@ function parseCsvRecords(text) {
 }
 
 function isValidDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
