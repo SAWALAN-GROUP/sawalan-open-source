@@ -10,7 +10,7 @@ A lightweight, French-language budget tracker designed for small organisations, 
 - View income, expenses and current balance.
 - Filter the transaction history.
 - Delete individual entries or clear all local data.
-- Export the history as a CSV spreadsheet.
+- Export the history as a CSV spreadsheet and import a previously exported backup.
 - Continue working offline after the files have been opened.
 - Store data locally in the browser; no financial information is sent to a server.
 
